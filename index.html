@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hinata Bot</title>
+    <meta name="description" content="Sistem otomatisasi WhatsApp Premium dengan teknologi canggih.">
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --bg-body: #050505;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-glass: rgba(10, 10, 10, 0.6);
+            --primary: #a855f7;       
+            --accent: #fbbf24;        
+            --text-main: #ffffff;
+            --text-muted: #94a3b8;
+            --border-glass: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* --- RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        html { scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        ul { list-style: none; }
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+
+        /* --- UTILITIES --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-primary:hover {
+            background: #9333ea;
+            box-shadow: 0 4px 30px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: var(--border-glass);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: all 0.4s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .navbar.scrolled {
+            background: rgba(5, 5, 5, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: var(--border-glass);
+            padding: 16px 0;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .logo-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .nav-links a:hover { color: white; }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .bar {
+            width: 24px;
+            height: 2px;
+            background: white;
+            transition: 0.3s;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding-top: 80px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 0%, #1a0b2e 0%, #050505 60%);
+        }
+
+        #bgCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.6;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 900px;
+            z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            border-radius: 30px;
+            color: var(--accent);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            line-height: 1.1;
+            font-weight: 800;
+            margin-bottom: 24px;
+            letter-spacing: -0.04em;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- COUNTDOWN TIMER --- */
+        .countdown-wrapper {
+            margin: 40px auto 50px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            min-width: 110px;
+            border-radius: 16px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+        
+        .time-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: radial-gradient(var(--accent) 1px, transparent 1px);
+            background-size: 15px 15px;
+            opacity: 0.05;
+            z-index: 0;
+        }
+
+        .time-val {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+            display: block;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        /* --- FEATURES --- */
+        .section {
+            padding: 120px 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: var(--border-glass);
+            padding: 40px;
+            border-radius: 24px;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(168, 85, 247, 0.3);
+            background: rgba(255,255,255,0.05);
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(168,85,247,0.2), rgba(5,5,5,0));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 24px;
+            border: 1px solid rgba(168,85,247,0.1);
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        /* --- PREMIUM BANNER --- */
+        .premium-banner {
+            background: linear-gradient(90deg, #1e1b4b, #3b0764);
+            border-radius: 30px;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .premium-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        .premium-text h3 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .premium-text ul {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .premium-text li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d1d5db;
+        }
+        
+        .check { color: var(--accent); }
+
+        /* --- CREATORS CSS (NEW ADDITION) --- */
+        .creator-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.15);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--accent);
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover .creator-avatar {
+            border-color: var(--accent);
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.3);
+            color: #fff;
+            transform: scale(1.05);
+        }
+        
+        .creator-role {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* --- FOOTER & SOCIAL ICONS --- */
+        footer {
+            border-top: var(--border-glass);
+            padding: 60px 0 30px;
+            background: #020202;
+            text-align: center;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        /* Desain Baru Social Button: Glass + Glow */
+        .social-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 16px; /* Squircle modern */
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Bouncy effect */
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-btn svg {
+            width: 26px;
+            height: 26px;
+            fill: currentColor;
+            z-index: 2;
+            transition: 0.3s;
+        }
+
+        /* Hover: WhatsApp */
+        .social-btn.wa:hover {
+            background: #25D366;
+            border-color: #25D366;
+            box-shadow: 0 0 25px rgba(37, 211, 102, 0.5);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        /* Hover: Instagram (Gradient) */
+        .social-btn.ig:hover {
+            background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
+            border-color: transparent;
+            box-shadow: 0 0 25px rgba(225, 48, 108, 0.5);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        /* Hover: TikTok (Neon Cyan/Black) */
+        .social-btn.tt:hover {
+            background: #ffffff;
+            color: #000000;
+            border-color: #00f2ea;
+            box-shadow: -3px 0 15px rgba(0, 242, 234, 0.4), 3px 0 15px rgba(255, 0, 80, 0.4);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            .countdown-wrapper { gap: 10px; }
+            .time-box { min-width: 70px; padding: 15px 10px; }
+            .time-val { font-size: 1.5rem; }
+            .time-label { font-size: 0.6rem; }
+            
+            .hamburger { display: flex; z-index: 1001; }
+            .nav-links {
+                position: fixed;
+                top: 0; right: -100%;
+                width: 80%; height: 100vh;
+                background: #050505;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                transition: 0.4s;
+                border-left: var(--border-glass);
+            }
+            .nav-links.active { right: 0; }
+            
+            .premium-content { flex-direction: column; text-align: center; }
+            .premium-text ul { grid-template-columns: 1fr; text-align: left; }
+            .btn-group { flex-direction: column; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo">X-CODE<span class="logo-dot"></span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#premium">Membership</a></li>
+                <li><a href="#creators">Creators</a></li> <!-- NEW MENU ITEM -->
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="home">
+        <!-- Abstract Tech Canvas -->
+        <canvas id="bgCanvas"></canvas>
+        
+        <div class="container hero-content">
+            <div class="hero-badge">Ramadan 1447 H Incoming</div>
+            
+            <h1>
+                NEW ERA<br>
+                <span class="gradient-text">HINATA BOT</span>
+            </h1>
+            
+            <!-- COUNTDOWN -->
+            <div class="countdown-wrapper" id="countdown">
+                <div class="time-box">
+                    <span class="time-val" id="days">00</span>
+                    <span class="time-label">Hari</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-val" id="hours">00</span>
+                    <span class="time-label">Jam</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-val" id="minutes">00</span>
+                    <span class="time-label">Menit</span>
+                </div>
+                <div class="time-box">
+                    <span class="time-val" id="seconds">00</span>
+                    <span class="time-label">Detik</span>
+                </div>
+            </div>
+
+            <p>Menuju Hari Kemenangan Idul Fitri 1447 H.
+Maksimalkan aktivitas harian dan nikmati berbagai game seru bersama Hinata Bot.</p>
+
+            <div class="btn-group">
+                <a href="https://wa.me/6288215036314" class="btn btn-primary">Coba Hinata Bot</a>
+                <a href="#features" class="btn btn-glass">Jelajahi Fitur</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Fitur Unggulan Hinata Bot</h2>
+                <p style="color:var(--text-muted)">Teman aktivitas harian dan hiburan seru langsung di WhatsApp.</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="feature-card">
+                    <div class="icon-box">⚡</div>
+                    <h3>Respon Cepat & Interaktif</h3>
+                    <p>Hinata Bot siap membalas pesan secara instan dengan pengalaman interaktif yang seru dan responsif.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">🎮</div>
+                    <h3>Game Seru Tanpa Batas</h3>
+                    <p>Nikmati berbagai mini game dan tantangan seru langsung dari WhatsApp untuk mengisi waktu luangmu.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-box">🤖</div>
+                    <h3>Fitur Harian & Hiburan</h3>
+                    <p>Gunakan fitur bermanfaat untuk aktivitas sehari-hari, hiburan, dan event spesial Ramadhan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREMIUM -->
+    <section class="section" id="premium">
+        <div class="container">
+            <div class="premium-banner">
+                <div class="premium-content">
+                    <div class="premium-text">
+                        <h3>Upgrade ke Premium</h3>
+                        <p>Nikmati pengalaman terbaik bersama Hinata Bot dengan fitur eksklusif tanpa batas.</p>
+                        <ul>
+                            <li><span class="check">✓</span> Akses Fitur Premium Eksklusif</li>
+                            <li><span class="check">✓</span> Bebas Limit Harian</li>
+                            <li><span class="check">✓</span> Pengalaman Lebih Maksimal</li>
+                            <li><span class="check">✓</span> Support Lebih Cepat</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/6283193428314" class="btn btn-primary" style="background: white; color: var(--primary); border: none;">
+                        Dapatkan Akses Premium 
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEW CREATORS SECTION -->
+    <section class="section" id="creators">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Creators</h2>
+                <p style="color:var(--text-muted)">Meet the team behind X-CODE.</p>
+            </div>
+
+            <div class="grid-3">
+                <!-- Creator 1 -->
+                <div class="feature-card" style="text-align: center;">
+                    <div class="creator-avatar">R</div>
+                    <h3>Riycs [🇮🇩]</h3>
+                    <span class="creator-role">Founder of Hinata Bot</span>
+                </div>
+                <!-- Creator 2 -->
+                <div class="feature-card" style="text-align: center;">
+                    <div class="creator-avatar">Y</div>
+                    <h3>Yogazz [🇮🇩]</h3>
+                    <span class="creator-role">Founder of KPRP</span>
+                </div>
+                <!-- Creator 3 -->
+                <div class="feature-card" style="text-align: center;">
+                    <div class="creator-avatar">M</div>
+                    <h3>Mert [🇹🇷]</h3>
+                    <span class="creator-role">Web developer</span>
+                </div>
+                <!-- Creator 4 -->
+                <div class="feature-card" style="text-align: center;">
+                    <div class="creator-avatar">A</div>
+                    <h3>Arthur [🇮🇩]</h3>
+                    <span class="creator-role">web developer</span>
+                </div>
+                <!-- Creator 5 -->
+                <div class="feature-card" style="text-align: center;">
+                    <div class="creator-avatar">D</div>
+                    <h3>Deni [🇮🇩]</h3>
+                    <span class="creator-role">part of x-code</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <section id="contact">
+        <footer>
+            <div class="container">
+                <h2>Hubungi Admin</h2>
+                <div class="social-links">
+                    <!-- WhatsApp SVG Icon -->
+                    <a href="https://wa.me/6283193428314" class="social-btn wa" title="WhatsApp">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                        </svg>
+                    </a>
+
+                    <!-- Instagram SVG Icon -->
+                    <a href="https://instagram.com/hinatabot_" class="social-btn ig" title="Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+
+                    <!-- TikTok SVG Icon -->
+                    <a href="https://tiktok.com/hinatabot_" class="social-btn tt" title="TikTok">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                        </svg>
+                    </a>
+                </div>
+                <p style="color: #555; font-size: 0.8rem;">&copy; 2021 X-CODE</p>
+            </div>
+        </footer>
+    </section>
+
+    <!-- JS LOGIC -->
+    <script>
+        // 1. NAVBAR SCROLL
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // 2. MOBILE MENU
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+        
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // 3. COUNTDOWN TIMER
+        const targetDate = new Date("March 20, 2026 00:00:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const gap = targetDate - now;
+
+            if (gap < 0) {
+                document.getElementById('days').innerText = "00";
+                document.getElementById('hours').innerText = "00";
+                document.getElementById('minutes').innerText = "00";
+                document.getElementById('seconds').innerText = "00";
+                return;
+            }
+
+            const second = 1000;
+            const minute = second * 60;
+            const hour = minute * 60;
+            const day = hour * 24;
+
+            const d = Math.floor(gap / day);
+            const h = Math.floor((gap % day) / hour);
+            const m = Math.floor((gap % hour) / minute);
+            const s = Math.floor((gap % minute) / second);
+
+            document.getElementById('days').innerText = d < 10 ? "0" + d : d;
+            document.getElementById('hours').innerText = h < 10 ? "0" + h : h;
+            document.getElementById('minutes').innerText = m < 10 ? "0" + m : m;
+            document.getElementById('seconds').innerText = s < 10 ? "0" + s : s;
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); 
+
+        // 4. CANVAS ANIMATION
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+                this.isGold = Math.random() > 0.8; 
+                this.color = this.isGold ? "rgba(251, 191, 36, " : "rgba(168, 85, 247, ";
+                this.opacity = Math.random() * 0.5;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color + this.opacity + ")";
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            let count = width < 768 ? 50 : 100;
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for (let j = i; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 120) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(168, 85, 247, ${0.1 - distance/1200})`; 
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+    </script>
+</body>
+</html>
